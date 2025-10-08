@@ -121,7 +121,6 @@ footer {background:#1a919c;color: #fff;text-align: center;padding: 12px;font-siz
     </nav>
   </header>
   <main>
-    <!-- HOME -->
     <section id="home" class="active">
       <div class="hero">
         <div class="hero-card">
@@ -143,10 +142,14 @@ footer {background:#1a919c;color: #fff;text-align: center;padding: 12px;font-siz
             <button class="btn" onclick="showSection('contact')">Contact Us</button>
           </div>
         </div>
-      </div>
+        <div class="hero-card" id="user-tracking-card" style="display:none; flex: 1 1 100%;">
+          <h3><i class="fas fa-route"></i> Your Active Booking Status</h3>
+          <div id="user-tracking-content">
+            </div>
+        </div>
+        </div>
     </section>
 
-    <!-- ABOUT -->
     <section id="about">
       <h1>About Us</h1>
       <div class="card">
@@ -157,33 +160,28 @@ We focus on streamlining ambulance scheduling, patient information management, a
 With a user-friendly interface, hospitals and service providers can maintain records, track service history, and manage operations effectively. Our goal is to improve response times and optimize ambulance services for the well-being of our community. We are committed to delivering a secure, reliable, and organized solution for emergency medical care.</p>
       </div>
     </section>
-    <!-- SERVICES -->
-<section id="services">
+    <section id="services">
   <h1>Services</h1>
   <div class="services-grid">
     
-    <!-- Emergency -->
     <div class="card">
       <i class="fas fa-ambulance"></i>
       <h3>Emergency Response</h3>
       <p>Rapid deployment for critical situations.</p>
     </div>
 
-    <!-- 24/7 -->
     <div class="card">
       <i class="fas fa-clock"></i>
       <h3>24/7 Support</h3>
       <p>Our team is available anytime.</p>
     </div>
 
-    <!-- Non-Emergency -->
     <div class="card">
       <i class="fas fa-hospital"></i>
       <h3>Non-Emergency Transport</h3>
       <p>Scheduled transfers and appointments.</p>
     </div>
 
-    <!-- Patient Care -->
     <div class="card">
       <i class="fas fa-heartbeat"></i>
       <h3>Patient Care</h3>
@@ -193,7 +191,6 @@ With a user-friendly interface, hospitals and service providers can maintain rec
   </div>
 </section>
 
-    <!-- CONTACT -->
     <section id="contact">
       <h1>Contact Us</h1>
       <div class="card">
@@ -203,11 +200,9 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       </div>
     </section>
 
-    <!-- LOGIN / REGISTER -->
     <section id="login">
       <h1>Login / Register</h1>
       <div class="card" style="display:flex;gap:18px;flex-wrap:wrap">
-        <!-- LOGIN -->
         <div style="flex:1;min-width:280px">
           <h3>Login</h3>
           <form id="login-form" class="form" onsubmit="handleLogin(event)">
@@ -227,7 +222,6 @@ With a user-friendly interface, hospitals and service providers can maintain rec
           </form>
         </div>
 
-        <!-- REGISTER -->
         <div style="flex:1;min-width:280px">
           <h3>Register</h3>
           <form id="register-form" class="form" onsubmit="handleRegister(event)">
@@ -247,7 +241,6 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       </div>
     </section>
 
-    <!-- BOOKING -->
     <section id="booking">
       <h1>Book an Ambulance</h1>
       <div class="card">
@@ -271,15 +264,33 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       </div>
     </section>
 
-    <!-- CONFIRM -->
     <section id="confirm">
       <h1>Booking Confirmation</h1>
       <div class="card" id="confirm-card">
-        <!-- filled by JS -->
-      </div>
+        </div>
     </section>
 
-    <!-- ADMIN DASHBOARD -->
+    <section id="feedback">
+      <h1>Service Feedback</h1>
+      <div class="card">
+        <p class="lead">We value your opinion. Please provide feedback on your recent ambulance service with ID: <strong id="feedback-req-id"></strong>.</p>
+        <form id="feedback-form" class="form" onsubmit="handleFeedback(event)">
+          <input type="hidden" id="feedback-request-id">
+          <label for="f-rating">Overall Rating (1-5)</label>
+          <select id="f-rating" required>
+            <option value="">-- Select Rating --</option>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Fair</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very Poor</option>
+          </select>
+          <label for="f-comments">Comments</label>
+          <textarea id="f-comments" rows="4" placeholder="Share your experience (optional)"></textarea>
+          <div style="margin-top:12px"><button class="btn" type="submit">Submit Feedback</button></div>
+        </form>
+      </div>
+    </section>
     <section id="admin">
       <h1>Admin Dashboard — Manage Requests</h1>
 
@@ -296,7 +307,7 @@ With a user-friendly interface, hospitals and service providers can maintain rec
         <h3>Requests</h3>
         <table id="admin-requests-table">
           <thead>
-            <tr><th>ID</th><th>Pickup</th><th>Destination</th><th>When</th><th>Status</th><th>Ambulance</th><th>Driver</th><th>Actions</th></tr>
+            <tr><th>ID</th><th>Pickup</th><th>Destination</th><th>When</th><th>Status</th><th>Ambulance</th><th>Driver</th><th>Feedback</th><th>Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -311,7 +322,6 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       </div>
     </section>
 
-    <!-- DRIVER DASHBOARD -->
     <section id="driver">
       <h1>Driver Dashboard</h1>
       <div class="card">
@@ -333,8 +343,8 @@ With a user-friendly interface, hospitals and service providers can maintain rec
     /**********************
      * Data & boot logic
      **********************/
-    const STORAGE_KEYS = { USERS:'asm_users_v1', REQS:'asm_reqs_v1', AMBS:'asm_ambs_v1', CUR:'asm_current_v1' };
-    let users = [], requests = [], ambulances = [], currentUser = null;
+    const STORAGE_KEYS = { USERS:'asm_users_v1', REQS:'asm_reqs_v1', AMBS:'asm_ambs_v1', CUR:'asm_current_v1', FEEDBACK:'asm_feedback_v1' };
+    let users = [], requests = [], ambulances = [], currentUser = null, feedback = []; // ADDED: feedback array
 
     function seedDefaults(){
       // create defaults only if not present
@@ -359,11 +369,17 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       if(!localStorage.getItem(STORAGE_KEYS.REQS)){
         requests = [
           // sample
-          {id:'REQ001', pickup:'Main St.', dest:'City General Hospital', datetime:'2025-09-01 10:30', status:'new', ambulanceId:null, driverEmail:null, userEmail:'user@example.com'},
-          {id:'REQ002', pickup:'Oak Ave', dest:'St. Marys Clinic', datetime:'2025-09-02 15:00', status:'completed', ambulanceId:'A102', driverEmail:'driver@example.com', userEmail:'user@example.com'}
+          {id:'REQ001', pickup:'Main St.', dest:'City General Hospital', datetime:'2025-09-01 10:30', status:'new', ambulanceId:null, driverEmail:null, userEmail:'user@example.com', eta:null}, // ADDED: eta field
+          {id:'REQ002', pickup:'Oak Ave', dest:'St. Marys Clinic', datetime:'2025-09-02 15:00', status:'completed', ambulanceId:'A102', driverEmail:'driver@example.com', userEmail:'user@example.com', eta:null} // ADDED: eta field
         ];
         localStorage.setItem(STORAGE_KEYS.REQS, JSON.stringify(requests));
       } else requests = JSON.parse(localStorage.getItem(STORAGE_KEYS.REQS));
+
+      // ADDED: load feedback
+      if(!localStorage.getItem(STORAGE_KEYS.FEEDBACK)){
+        feedback = [];
+        localStorage.setItem(STORAGE_KEYS.FEEDBACK, JSON.stringify(feedback));
+      } else feedback = JSON.parse(localStorage.getItem(STORAGE_KEYS.FEEDBACK));
 
       // load current user if present
       currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUR) || 'null');
@@ -374,6 +390,7 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       localStorage.setItem(STORAGE_KEYS.REQS, JSON.stringify(requests));
       localStorage.setItem(STORAGE_KEYS.AMBS, JSON.stringify(ambulances));
       localStorage.setItem(STORAGE_KEYS.CUR, JSON.stringify(currentUser));
+      localStorage.setItem(STORAGE_KEYS.FEEDBACK, JSON.stringify(feedback)); // ADDED: save feedback
       updateCounters();
     }
 
@@ -392,7 +409,10 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       // render related content
       if(id === 'admin') renderAdmin();
       if(id === 'driver') renderDriver();
-      if(id === 'home') updateCounters();
+      if(id === 'home') {
+        updateCounters();
+        renderUserTracking(); // ADDED: render user tracking
+      }
       if(id === 'confirm') {} 
     }
     function goToDashboard(){
@@ -445,7 +465,18 @@ With a user-friendly interface, hospitals and service providers can maintain rec
   } else if(currentUser.role === 'driver') {
     showSection('driver');
   } else if(currentUser.role === 'user') {
-    showSection('booking');   // 👈 now users go to Booking page
+    // Check for completed requests with no feedback
+    const completedWithoutFeedback = requests.find(r => 
+        r.userEmail === currentUser.email && 
+        r.status === 'completed' && 
+        !feedback.some(f => f.reqId === r.id)
+    );
+    if (completedWithoutFeedback) {
+      // Direct user to feedback form for the oldest request needing feedback
+      openFeedbackForm(completedWithoutFeedback.id);
+    } else {
+      showSection('booking');   // 👈 now users go to Booking page
+    }
   } else {
     showSection('home');
   }
@@ -482,6 +513,11 @@ With a user-friendly interface, hospitals and service providers can maintain rec
      **********************/
     function handleBooking(e){
       e.preventDefault();
+      if(!currentUser || currentUser.role !== 'user'){
+        alert('You must be logged in as a User to book an ambulance.');
+        showSection('login');
+        return;
+      }
       const pickup = document.getElementById('b-pickup').value.trim();
       const dest = document.getElementById('b-dest').value.trim();
       const date = document.getElementById('b-date').value;
@@ -489,7 +525,8 @@ With a user-friendly interface, hospitals and service providers can maintain rec
       if(!pickup || !dest || !date || !time){ alert('Please fill all fields'); return; }
       const id = uid('REQ');
       const dt = date + ' ' + time;
-      const req = { id, pickup, dest, datetime:dt, status:'new', ambulanceId:null, driverEmail:null, userEmail: currentUser ? currentUser.email : 'guest' };
+      // ADDED: added eta:null
+      const req = { id, pickup, dest, datetime:dt, status:'new', ambulanceId:null, driverEmail:null, userEmail: currentUser.email, eta:null };
       requests.unshift(req);
       saveAll();
       document.getElementById('confirm-card').innerHTML = `
@@ -499,6 +536,7 @@ With a user-friendly interface, hospitals and service providers can maintain rec
         <p><strong>Destination:</strong> ${dest}</p>
         <p><strong>Scheduled:</strong> ${dt}</p>
         <p class="small">An admin can assign a vehicle & driver from the Admin Dashboard.</p>
+        <div style="margin-top: 15px;"><button class="btn secondary" onclick="showSection('home')">Go to Home & Status</button></div>
       `;
       document.getElementById('booking-form').reset();
       showSection('confirm');
@@ -513,12 +551,121 @@ function showLogin() {
   document.getElementById('register-form').style.display = "none";
   document.getElementById('login-form').style.display = "block";
 }
+
+    // ADDED: Function to render user tracking card
+    function renderUserTracking() {
+      const card = document.getElementById('user-tracking-card');
+      const content = document.getElementById('user-tracking-content');
+      card.style.display = 'none';
+
+      if (!currentUser || currentUser.role !== 'user') return;
+
+      const activeRequest = requests.find(r => r.userEmail === currentUser.email && r.status !== 'completed' && r.status !== 'new');
+
+      if (!activeRequest) {
+        // Check for completed requests that need feedback
+        const completedWithoutFeedback = requests.find(r => 
+            r.userEmail === currentUser.email && 
+            r.status === 'completed' && 
+            !feedback.some(f => f.reqId === r.id)
+        );
+        if (completedWithoutFeedback) {
+          content.innerHTML = `<p class="lead" style="color: var(--danger);">Your last service is complete! Please submit your feedback.</p>
+                               <button class="btn" onclick="openFeedbackForm('${completedWithoutFeedback.id}')">Give Feedback for ${completedWithoutFeedback.id}</button>`;
+          card.style.display = 'block';
+        }
+        return;
+      }
+
+      // Display active request status
+      const driver = users.find(u => u.email === activeRequest.driverEmail);
+      const amb = ambulances.find(a => a.id === activeRequest.ambulanceId);
+      const statusBadge = statusToBadge(activeRequest.status);
+      const etaDisplay = activeRequest.eta ? `<p><strong>ETA to Pickup:</strong> <span style="font-size:1.2rem; color:var(--danger);">${activeRequest.eta} mins</span></p>` : '<p class="small">ETA calculation pending...</p>';
+      
+      content.innerHTML = `
+        <p><strong>Request ID:</strong> ${activeRequest.id}</p>
+        <p><strong>Status:</strong> ${statusBadge}</p>
+        ${(activeRequest.status === 'enroute' || activeRequest.status === 'arrived') ? etaDisplay : ''}
+        <p class="small">
+          <i class="fas fa-car-side"></i> 
+          ${driver ? driver.name : 'Unassigned Driver'} 
+          | 
+          <i class="fas fa-truck-medical"></i> 
+          ${amb ? amb.vehicle : 'Unassigned Ambulance'}
+        </p>
+        <p class="small" style="margin-top: 10px;">Pickup: <strong>${activeRequest.pickup}</strong></p>
+        <p class="small">Destination: <strong>${activeRequest.dest}</strong></p>
+      `;
+      card.style.display = 'block';
+
+      // Automatically refresh tracking card every 5 seconds (simulated live update)
+      // Note: In a real application, you would use WebSockets or AJAX polling.
+      setTimeout(renderUserTracking, 5000); 
+    }
+
+    // ADDED: Feedback form functions
+    function openFeedbackForm(reqId) {
+      const req = requests.find(r => r.id === reqId);
+      if (!req || req.userEmail !== currentUser.email || req.status !== 'completed') {
+        alert('Cannot open feedback form for this request.');
+        showSection('home');
+        return;
+      }
+
+      // Check if feedback already exists
+      if (feedback.some(f => f.reqId === reqId)) {
+        alert('Feedback already submitted for this request.');
+        showSection('home');
+        return;
+      }
+
+      document.getElementById('feedback-request-id').value = reqId;
+      document.getElementById('feedback-req-id').textContent = reqId;
+      document.getElementById('feedback-form').reset();
+      showSection('feedback');
+    }
+
+    function handleFeedback(e) {
+      e.preventDefault();
+      const reqId = document.getElementById('feedback-request-id').value;
+      const rating = document.getElementById('f-rating').value;
+      const comments = document.getElementById('f-comments').value.trim();
+
+      if (!rating) {
+        alert('Please select an overall rating.');
+        return;
+      }
+
+      const newFeedback = {
+        reqId,
+        userEmail: currentUser.email,
+        rating: parseInt(rating),
+        comments: comments,
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      feedback.unshift(newFeedback);
+      saveAll();
+
+      alert(`Thank you for your feedback! Rating: ${rating}/5`);
+      showSection('home'); 
+      renderAdmin(); // Refresh admin view to show feedback status
+    }
+    // END: Feedback form functions
+
     function renderAdmin(){
       const tbody = document.querySelector('#admin-requests-table tbody'); tbody.innerHTML = '';
-      requests.forEach(r=>{
+      // ADDED: reverse the order so newest is on top
+      const sortedRequests = [...requests].sort((a,b) => b.id.localeCompare(a.id)); 
+      
+      sortedRequests.forEach(r=>{
         const amb = r.ambulanceId || '-';
         const drv = r.driverEmail ? r.driverEmail.split('@')[0] : '-';
         const statusBadge = statusToBadge(r.status);
+        const fb = feedback.find(f => f.reqId === r.id); // ADDED: find feedback
+        const feedbackDisplay = fb ? `${fb.rating}/5` : (r.status === 'completed' ? 'Pending' : '-'); // ADDED: feedback display
+        
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${r.id}</td>
@@ -528,21 +675,24 @@ function showLogin() {
           <td>${statusBadge}</td>
           <td>${amb}</td>
           <td>${drv}</td>
-          <td>
-            <select id="assignAmb_${r.id}">
-              <option value="">-- Assign Ambulance --</option>
-              ${ambulances.map(a=>`<option value="${a.id}">${a.id} (${a.status})</option>`).join('')}
-            </select>
-            <select id="assignDrv_${r.id}">
-              <option value="">-- Assign Driver --</option>
-              ${users.filter(u=>u.role==='driver').map(d=>`<option value="${d.email}">${d.name || d.email}</option>`).join('')}
-            </select>
-            <div style="margin-top:6px;display:flex;gap:6px">
-              <button class="btn" onclick="assignAmbDriver('${r.id}')">Assign</button>
-              <button class="btn secondary" onclick="changeStatus('${r.id}','enroute')">En route</button>
-              <button class="btn secondary" onclick="changeStatus('${r.id}','arrived')">Arrived</button>
-              <button class="btn" style="background:var(--success)" onclick="changeStatus('${r.id}','completed')">Complete</button>
-            </div>
+          <td>${feedbackDisplay}</td> <td>
+            ${r.status !== 'completed' ? `
+              <select id="assignAmb_${r.id}">
+                <option value="">-- Assign Ambulance --</option>
+                ${ambulances.map(a=>`<option value="${a.id}" ${r.ambulanceId===a.id?'selected':''}>${a.id} (${a.status})</option>`).join('')}
+              </select>
+              <select id="assignDrv_${r.id}">
+                <option value="">-- Assign Driver --</option>
+                ${users.filter(u=>u.role==='driver').map(d=>`<option value="${d.email}" ${r.driverEmail===d.email?'selected':''}>${d.name || d.email}</option>`).join('')}
+              </select>
+              <div style="margin-top:6px;display:flex;gap:6px; flex-wrap:wrap;">
+                <button class="btn" onclick="assignAmbDriver('${r.id}')">Assign</button>
+                <input type="number" id="eta_${r.id}" placeholder="ETA (mins)" style="width: 80px;" value="${r.eta || ''}"> 
+                <button class="btn secondary" onclick="updateStatusAndETA('${r.id}','enroute')">En route</button>
+                <button class="btn secondary" onclick="updateStatusAndETA('${r.id}','arrived')">Arrived</button>
+                <button class="btn" style="background:var(--success)" onclick="updateStatusAndETA('${r.id}','completed')">Complete</button>
+              </div>
+            ` : 'Completed'}
           </td>
         `;
         tbody.appendChild(tr);
@@ -555,45 +705,80 @@ function showLogin() {
       });
       updateCounters();
     }
+    
+    // MODIFIED: Merged changeStatus and ETA logic for Admin
+    function updateStatusAndETA(reqId, newStatus){
+      const req = requests.find(r=>r.id===reqId);
+      if(!req){ alert('Request not found'); return; }
+      
+      const etaInput = document.getElementById(`eta_${reqId}`);
+      const newETA = etaInput ? parseInt(etaInput.value) : null;
+      
+      if(newStatus === 'enroute' && (isNaN(newETA) || newETA <= 0)){
+          alert('Please set a valid Estimated Time of Arrival (ETA) in minutes before setting status to "En route".');
+          return;
+      }
+      
+      req.eta = newETA > 0 ? newETA : null; // Save ETA
+      
+      let map = { enroute:'enroute', arrived:'arrived', completed:'completed', pending:'pending', new:'new' };
+      req.status = map[newStatus] || newStatus;
+      
+      if(req.status === 'completed' && req.ambulanceId){
+        ambulances = ambulances.map(a => a.id===req.ambulanceId ? {...a, status:'available'} : a);
+        req.eta = null; // Clear ETA on completion
+      }
+      
+      saveAll();
+      renderAdmin();
+      renderDriver();
+      renderUserTracking(); // ADDED: update user view
+      
+      // ADDED: Prompt for feedback after completion
+      if (req.status === 'completed' && req.userEmail === currentUser?.email) {
+          openFeedbackForm(reqId);
+      }
+    }
+    
+    // MODIFIED: Re-use updateStatusAndETA for assignAmbDriver
     function assignAmbDriver(reqId){
       const ambSel = document.getElementById(`assignAmb_${reqId}`);
       const drvSel = document.getElementById(`assignDrv_${reqId}`);
       const ambId = ambSel ? ambSel.value : '';
       const drvEmail = drvSel ? drvSel.value : '';
       const req = requests.find(r=>r.id === reqId);
+      
       if(!req){ alert('Request not found'); return; }
+      
       if(ambId){
         const amb = ambulances.find(a => a.id === ambId);
-        if(amb && amb.status !== 'available'){ if(!confirm('Ambulance not available. Force assign anyway?')) return; }
-        ambulances = ambulances.map(a => a.id===ambId ? {...a, status:'enroute'} : a);
+        if(amb && amb.status !== 'available' && amb.id !== req.ambulanceId){ if(!confirm('Ambulance not available. Force assign anyway?')) return; }
+        // Temporarily update ambulance status only if a change is made and the old one was not null
+        if(req.ambulanceId && req.ambulanceId !== ambId) {
+             ambulances = ambulances.map(a => a.id===req.ambulanceId ? {...a, status:'available'} : a); // Release old ambulance
+        }
+        ambulances = ambulances.map(a => a.id===ambId ? {...a, status:'pending'} : a); // Set new ambulance to pending
         req.ambulanceId = ambId;
       }
+      
       if(drvEmail){
         req.driverEmail = drvEmail;
       }
-      if(req.status === 'new') req.status = 'pending';
-      saveAll();
-      renderAdmin();
-      alert(`Assigned${ambId ? ' ambulance '+ambId : ''}${drvEmail ? ' driver' : ''}`);
-    }
-    function changeStatus(reqId, newStatus){
-      const req = requests.find(r=>r.id===reqId);
-      if(!req){ alert('Request not found'); return; }
-      let map = { enroute:'enroute', arrived:'arrived', completed:'completed', pending:'pending', new:'new' };
-      req.status = map[newStatus] || newStatus;
-      if(req.status === 'completed' && req.ambulanceId){
-        ambulances = ambulances.map(a => a.id===req.ambulanceId ? {...a, status:'available'} : a);
-      }
+      
+      if(req.status === 'new' || req.status === 'pending') req.status = 'pending'; // Set to pending if assigned
+      
       saveAll();
       renderAdmin();
       renderDriver();
+      alert(`Assigned${ambId ? ' ambulance '+ambId : ''}${drvEmail ? ' driver' : ''}`);
     }
+
     function statusToBadge(status){
       const s = (status || '').toLowerCase();
       if(s === 'new') return '<span class="badge new">New</span>';
       if(s === 'pending') return '<span class="badge new">Pending</span>';
-      if(s === 'enroute') return '<span class="badge enroute">En route</span>';
-      if(s === 'arrived') return '<span class="badge arrived">Arrived</span>';
+      if(s === 'enroute') return '<span class="badge enroute" style="background:var(--primary); color:white;">En route</span>';
+      if(s === 'arrived') return '<span class="badge arrived" style="background:var(--danger); color:white;">Arrived</span>';
       if(s === 'completed') return '<span class="badge complete">Completed</span>';
       return `<span class="badge">${escapeHtml(status || '')}</span>`;
     }
@@ -603,8 +788,9 @@ function showLogin() {
       const myReqs = requests.filter(r=>r.driverEmail === currentUser.email);
       if(myReqs.length === 0){ tbody.innerHTML = '<tr><td colspan="6">No assignments yet.</td></tr>'; return; }
       myReqs.forEach(r=>{
+        const eta = r.eta ? `(ETA: ${r.eta} mins)` : ''; // ADDED: ETA display
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${r.id}</td><td>${escapeHtml(r.pickup)}</td><td>${escapeHtml(r.dest)}</td><td class="small">${r.datetime}</td><td>${statusToBadge(r.status)}</td>
+        tr.innerHTML = `<td>${r.id}</td><td>${escapeHtml(r.pickup)}</td><td>${escapeHtml(r.dest)}</td><td class="small">${r.datetime}</td><td>${statusToBadge(r.status)} ${eta}</td>
           <td>
             <div style="display:flex;gap:6px">
               <button class="btn secondary" onclick="driverUpdate('${r.id}','enroute')">En route</button>
@@ -615,17 +801,35 @@ function showLogin() {
         tbody.appendChild(tr);
       });
     }
+    // MODIFIED: Simplified driverUpdate to use changeStatus which handles ambulance status and user tracking update
     function driverUpdate(reqId, status){
       const req = requests.find(r=>r.id===reqId);
       if(!req) return;
       if(!currentUser || currentUser.role!=='driver' || req.driverEmail !== currentUser.email){ alert('You are not assigned to this request.'); return; }
-      req.status = status;
-      if(status === 'completed' && req.ambulanceId){
+    
+      // If the driver completes the request, we also trigger the user feedback prompt (if they are logged in)
+      if (status === 'completed' && req.userEmail === currentUser.email) {
+          // This will be handled by changeStatus/updateStatusAndETA logic, but for a driver, we just call changeStatus:
+           changeStatus(reqId, status); // Call the changeStatus for a status update
+           changeStatus(reqId, status);
+      } else {
+        changeStatus(reqId, status);
+      }
+    }
+    // Re-introducing simple changeStatus for internal use (like driver) where ETA is not needed.
+    function changeStatus(reqId, newStatus){
+      const req = requests.find(r=>r.id===reqId);
+      if(!req){ alert('Request not found'); return; }
+      let map = { enroute:'enroute', arrived:'arrived', completed:'completed', pending:'pending', new:'new' };
+      req.status = map[newStatus] || newStatus;
+      if(req.status === 'completed' && req.ambulanceId){
         ambulances = ambulances.map(a => a.id===req.ambulanceId ? {...a, status:'available'} : a);
+        req.eta = null;
       }
       saveAll();
-      renderDriver();
       renderAdmin();
+      renderDriver();
+      renderUserTracking();
     }
     function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
     // initial bootstrap
@@ -639,9 +843,12 @@ function showLogin() {
       currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUR) || 'null');
       updateNav();
       if(currentUser){
-      }document.getElementById('nav-dashboard').onclick = (e)=>{ e.preventDefault(); goToDashboard(); };
+        // Ensure user tracking is updated on load for logged-in users
+        renderUserTracking(); 
+      }
+      document.getElementById('nav-dashboard').onclick = (e)=>{ e.preventDefault(); goToDashboard(); };
     });
-    function renderAll(){ renderAdmin(); renderDriver(); updateCounters(); }
+    function renderAll(){ renderAdmin(); renderDriver(); updateCounters(); renderUserTracking(); } // MODIFIED: added renderUserTracking
   </script>
 </body>
 </html>
